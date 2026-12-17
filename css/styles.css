@@ -810,55 +810,6 @@ html.dark .logo-dark {
   flex-shrink: 0;
 }
 
-/* Capstone Spotlight */
-.spotlight-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-  align-items: center;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .spotlight-card {
-    gap: 1.75rem;
-    padding: 1.75rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .spotlight-card {
-    grid-template-columns: 8fr 4fr;
-    padding: 2rem;
-  }
-}
-
-.spotlight-kicker {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent-text);
-  margin-bottom: 0.45rem;
-}
-
-.spotlight-topics {
-  margin-top: 1rem;
-  font-size: 0.78rem;
-  color: var(--text-subtle);
-}
-
-.spotlight-action {
-  display: flex;
-}
-
-@media (min-width: 1024px) {
-  .spotlight-action {
-    justify-content: flex-end;
-  }
-}
-
 /* Schedule & Reference Tables */
 .data-table-card {
   max-width: 100%;

@@ -391,55 +391,6 @@
           );
         }).join('') +
         '</svg>'
-    },
-
-    'capstone-architecture': {
-      caption: 'Fig CAP.1 — Meridian Global Logistics end-to-end Capstone topology uniting SSO ACLs, dbt/ERP marts, pgvector RAG, MCP + HITL agent gates, and PrivateLink VPC controls.',
-      svg:
-        '<svg viewBox="0 0 760 225" class="diagram-svg" role="img" aria-label="Capstone End-to-End Enterprise Deployment Architecture">' +
-        markers('capstone-architecture') +
-        '<rect x="14" y="14" width="732" height="197" rx="10" class="svg-box-dashed" stroke-width="1.2" stroke-dasharray="5 4" />' +
-        '<text x="28" y="34" class="svg-sub svg-mono" font-size="10" font-weight="600">MERIDIAN GLOBAL LOGISTICS &middot; CUSTOMER PRIVATE VPC (REGIONAL ZDR BOUNDARY)</text>' +
-        '<g transform="translate(28, 52)">' +
-        '<rect width="144" height="138" rx="8" class="svg-box-inner" stroke-width="1.2" />' +
-        '<text x="12" y="24" class="svg-accent-text svg-mono" font-size="9.5" font-weight="600">INGRESS &amp; SSO</text>' +
-        '<text x="12" y="46" class="svg-title" font-size="11.5" font-weight="600">Entra ID OIDC</text>' +
-        '<text x="12" y="64" class="svg-sub" font-size="10">&bull; PKCE + JWKS</text>' +
-        '<text x="12" y="82" class="svg-sub" font-size="10">&bull; apac/emea/amer</text>' +
-        '<text x="12" y="100" class="svg-sub" font-size="10">&bull; SCIM revocation</text>' +
-        '<text x="12" y="118" class="svg-sub" font-size="10">&bull; PII redaction</text>' +
-        '</g>' +
-        '<line x1="172" y1="121" x2="206" y2="121" class="svg-line-accent" stroke-width="1.5" marker-end="url(#fde-arrow-accent-capstone-architecture)" />' +
-        '<g transform="translate(210, 52)">' +
-        '<rect width="164" height="138" rx="8" class="svg-box-accent" stroke-width="1.3" />' +
-        '<text x="12" y="24" class="svg-accent-text svg-mono" font-size="9.5" font-weight="600">AGENT + MCP CORE</text>' +
-        '<text x="12" y="46" class="svg-title" font-size="11.5" font-weight="600">LangGraph + FastAPI</text>' +
-        '<text x="12" y="64" class="svg-sub" font-size="10">&bull; Hybrid RAG + Rerank</text>' +
-        '<text x="12" y="82" class="svg-sub" font-size="10">&bull; Read-only ERP MCP</text>' +
-        '<text x="12" y="100" class="svg-sub" font-size="10">&bull; Credit &gt;$500 HITL</text>' +
-        '<text x="12" y="118" class="svg-sub" font-size="10">&bull; OTel + Prompt Cache</text>' +
-        '</g>' +
-        '<line x1="374" y1="121" x2="408" y2="121" class="svg-line" stroke-width="1.5" marker-end="url(#fde-arrow-capstone-architecture)" />' +
-        '<g transform="translate(412, 52)">' +
-        '<rect width="156" height="138" rx="8" class="svg-box-inner" stroke-width="1.2" />' +
-        '<text x="12" y="24" class="svg-label svg-mono" font-size="9.5" font-weight="600">DATA &amp; KNOWLEDGE</text>' +
-        '<text x="12" y="46" class="svg-title" font-size="11.5" font-weight="600">Postgres + dbt</text>' +
-        '<text x="12" y="64" class="svg-sub" font-size="10">&bull; pgvector + tsvector</text>' +
-        '<text x="12" y="82" class="svg-sub" font-size="10">&bull; ACL group pre-filter</text>' +
-        '<text x="12" y="100" class="svg-sub" font-size="10">&bull; 6,400 SOP PDFs</text>' +
-        '<text x="12" y="118" class="svg-sub" font-size="10">&bull; Checkpoints + KMS</text>' +
-        '</g>' +
-        '<line x1="568" y1="121" x2="594" y2="121" class="svg-line-accent" stroke-width="1.5" marker-end="url(#fde-arrow-accent-capstone-architecture)" />' +
-        '<g transform="translate(598, 52)">' +
-        '<rect width="134" height="138" rx="8" class="svg-box-warn" stroke-width="1.2" />' +
-        '<text x="12" y="24" class="svg-warn-text svg-mono" font-size="9.5" font-weight="600">PROD GATES</text>' +
-        '<text x="12" y="46" class="svg-title" font-size="11.5" font-weight="600">CI Evals &amp; SLOs</text>' +
-        '<text x="12" y="64" class="svg-sub" font-size="10">&bull; Faithfulness &ge;0.93</text>' +
-        '<text x="12" y="82" class="svg-sub" font-size="10">&bull; ACL pass 100%</text>' +
-        '<text x="12" y="100" class="svg-sub" font-size="10">&bull; Cost &lt;$0.035/req</text>' +
-        '<text x="12" y="118" class="svg-sub" font-size="10">&bull; Runbook &lt;2m revert</text>' +
-        '</g>' +
-        '</svg>'
     }
   };
 

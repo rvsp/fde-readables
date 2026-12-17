@@ -183,16 +183,14 @@
     var activeNav =
       state.route === 'curriculum'
         ? 'curriculum'
-        : state.route === 'capstone'
-          ? 'capstone'
-          : state.route === 'reference'
-            ? 'reference'
-            : 'modules';
+        : state.route === 'reference'
+          ? 'reference'
+          : 'modules';
 
     var continueDoc = C.getDocById(state.lastVisitedDoc) || C.MODULES[0];
     var ctaLabel =
       state.completedIds.size > 0 || state.lastVisitedDoc !== 'module-01'
-        ? 'Continue ' + (continueDoc.numberLabel === 'CAP' ? 'Capstone' : 'Module ' + continueDoc.numberLabel)
+        ? 'Continue Module ' + continueDoc.numberLabel
         : 'Start Module 01';
 
     function navClass(key) {
@@ -214,7 +212,6 @@
       '<nav aria-label="Primary" class="primary-nav">' +
       '<a href="#curriculum" class="' + navClass('curriculum') + '">Curriculum</a>' +
       '<a href="#module-01" class="' + navClass('modules') + '">Modules</a>' +
-      '<a href="#capstone" class="' + navClass('capstone') + '">Capstone</a>' +
       '<a href="#reference" class="' + navClass('reference') + '">Reference</a>' +
       '</nav>' +
       '<div class="header-actions">' +
@@ -228,7 +225,6 @@
       '<nav aria-label="Mobile navigation" class="mobile-subnav">' +
       '<a href="#curriculum" class="' + navClass('curriculum') + '">Curriculum</a>' +
       '<a href="#module-01" class="' + navClass('modules') + '">Modules</a>' +
-      '<a href="#capstone" class="' + navClass('capstone') + '">Capstone</a>' +
       '<a href="#reference" class="' + navClass('reference') + '">Reference</a>' +
       '</nav>' +
       (C.getDocById(state.route)
@@ -279,7 +275,6 @@
 
   function renderCompletionEmailCard(context) {
     var completedCount = C.MODULES.filter(function (m) { return state.completedIds.has(m.id); }).length;
-    var capstoneDone = state.completedIds.has('capstone');
     var record = state.emailRecord;
     var showForm = state.editingEmail || !record;
 
@@ -332,7 +327,7 @@
       '<div class="surface-card">' +
       '<div class="card-header-row">' +
       '<div>' +
-      '<div class="kicker" style="margin-bottom:0.2rem">Progress Tracker &middot; <span class="font-mono tabular-nums">' + completedCount + '/10</span> Modules' + (capstoneDone ? ' &middot; Capstone Completed' : '') + '</div>' +
+      '<div class="kicker" style="margin-bottom:0.2rem">Progress Tracker &middot; <span class="font-mono tabular-nums">' + completedCount + '/10</span> Modules</div>' +
       '<h2 class="section-heading" style="font-size:1.35rem">' + escapeHtml(heading) + '</h2>' +
       '</div>' +
       (record && !showForm ? '<span class="status-done" style="font-size:0.75rem">Saved locally</span>' : '') +
@@ -400,23 +395,9 @@
       '</section>' +
 
       '<section class="section-bordered">' +
-      '<div class="spotlight-card">' +
-      '<div>' +
-      '<div class="spotlight-kicker">Capstone Track &middot; End-to-End Synthesis</div>' +
-      '<h2 class="section-heading">' + escapeHtml(C.CAPSTONE_MODULE.title) + '</h2>' +
-      '<p class="section-desc" style="font-size:0.95rem;line-height:1.65;max-width:44rem">' + escapeHtml(C.CAPSTONE_MODULE.summary) + '</p>' +
-      '<div class="spotlight-topics">' + escapeHtml(C.CAPSTONE_MODULE.keyTopics.join(' · ')) + '</div>' +
-      '</div>' +
-      '<div class="spotlight-action">' +
-      '<a href="#capstone" class="btn btn-primary">Open Capstone Brief</a>' +
-      '</div>' +
-      '</div>' +
-      '</section>' +
-
-      '<section class="section-bordered">' +
       '<div style="margin-bottom:1.25rem">' +
       '<h2 class="section-heading">Program Curriculum Overview</h2>' +
-      '<p class="section-desc">Complete roadmap across all ten modules plus the end-to-end capstone deployment.</p>' +
+      '<p class="section-desc">Complete roadmap across all ten modules.</p>' +
       '</div>' +
       '<div class="data-table-card">' +
       '<table class="data-table">' +
@@ -436,12 +417,6 @@
       '<tr class="row-total">' +
       '<td></td><td>Total Core Modules</td><td class="hide-sm"></td>' +
       '<td class="text-right font-mono tabular-nums" style="font-size:0.75rem">' + completedCount + '/10</td>' +
-      '</tr>' +
-      '<tr>' +
-      '<td class="font-mono" style="font-size:0.75rem;color:var(--text-subtle)">CAP</td>' +
-      '<td><a href="#capstone" style="font-weight:600;color:var(--accent-text)">' + escapeHtml(C.CAPSTONE_MODULE.title) + '</a></td>' +
-      '<td class="hide-sm" style="color:var(--text-subtle)">End-to-End Synthesis</td>' +
-      '<td class="text-right ' + (state.completedIds.has('capstone') ? 'status-done' : 'status-unread') + '" style="font-size:0.75rem">' + (state.completedIds.has('capstone') ? 'Completed' : 'Optional') + '</td>' +
       '</tr>' +
       '</tbody>' +
       '</table>' +
@@ -502,7 +477,7 @@
     var nextDoc = docIndex < C.ALL_DOCS.length - 1 ? C.ALL_DOCS[docIndex + 1] : null;
     var isCompleted = state.completedIds.has(doc.id);
     var fullRawMarkdown = '# ' + C.formatDocHeading(doc) + '\n\n' + doc.markdown;
-    var mobileLabel = doc.id === 'capstone' ? 'All Chapters (Capstone)' : 'All Chapters (' + doc.numberLabel + '/10)';
+    var mobileLabel = 'All Chapters (' + doc.numberLabel + '/10)';
 
     return (
       '<div class="container reader-shell">' +
@@ -523,7 +498,7 @@
       '<div class="breadcrumbs">' +
       '<a href="#curriculum">Curriculum</a>' +
       '<span aria-hidden="true">/</span>' +
-      '<span class="font-mono tabular-nums">' + (doc.id === 'capstone' ? 'Capstone' : 'Module ' + doc.numberLabel) + '</span>' +
+      '<span class="font-mono tabular-nums">Module ' + doc.numberLabel + '</span>' +
       '<span aria-hidden="true">&middot;</span>' +
       '<span>' + escapeHtml(doc.trackLabel) + '</span>' +
       '<span aria-hidden="true">&middot;</span>' +
@@ -581,7 +556,7 @@
         : '<a href="#reference" class="pager-card pager-card-next"><div class="pager-kicker">Field Cheatsheets &rarr;</div><div class="pager-title">Open Quick Reference Guide</div></a>') +
       '</div>' +
 
-      ((doc.id === 'module-10' || doc.id === 'capstone' || C.MODULES.every(function (m) { return state.completedIds.has(m.id); }))
+      ((doc.id === 'module-10' || C.MODULES.every(function (m) { return state.completedIds.has(m.id); }))
         ? '<div id="completion-record" style="margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border-subtle)">' + renderCompletionEmailCard('reader') + '</div>'
         : '') +
       '</footer>' +
@@ -753,7 +728,7 @@
       return (
         '<a href="' + href + '" data-search-jump class="search-hit">' +
         '<div class="search-hit-meta">' +
-        (r.doc.id === 'capstone' ? 'Capstone' : 'Module ' + r.doc.numberLabel) +
+        'Module ' + r.doc.numberLabel +
         ' &middot; ' + escapeHtml(r.doc.shortTitle) +
         (r.headingText ? ' / ' + escapeHtml(r.headingText) : '') +
         '</div>' +
@@ -796,7 +771,6 @@
       '<div class="footer-links">' +
       '<a href="#curriculum">Curriculum</a>' +
       '<a href="#module-01">Modules</a>' +
-      '<a href="#capstone">Capstone</a>' +
       '<a href="#reference">Quick Reference</a>' +
       '</div>' +
       '</div>' +

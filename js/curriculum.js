@@ -177,23 +177,7 @@
     }
   ];
 
-  var CAPSTONE_MODULE = {
-    id: 'capstone',
-    numberLabel: 'CAP',
-    title: 'Capstone: End-to-End FDE Deployment',
-    shortTitle: 'Capstone Deployment',
-    track: 'production',
-    trackLabel: 'End-to-End Synthesis',
-    summary: 'A complete enterprise deployment simulation unifying discovery, Python connectors, dbt marts, Entra ID SSO, Terraform PrivateLink VPC, ACL-aware RAG, custom MCP + HITL agents, CI evals, and executive handover.',
-    topicsCount: 5,
-    image: IMG_PROD,
-    imageAlt: 'Precision calibration instruments and architectural production blocks representing capstone launch readiness',
-    imageCaption: 'Capstone Plate — Unifying all 10 modules into a production-ready enterprise deployment.',
-    keyTopics: ['Discovery & ADRs', 'Data & SSO ACLs', 'RAG + MCP + HITL', 'Terraform, Evals & Handover'],
-    markdown: chapters['capstone'] || ''
-  };
-
-  var ALL_DOCS = MODULES.concat([CAPSTONE_MODULE]);
+  var ALL_DOCS = MODULES.slice();
   ALL_DOCS.forEach(function (doc) {
     doc.readMinutes = estimateReadMinutes(doc.markdown);
   });
@@ -203,16 +187,14 @@
   }
 
   function formatDocHeading(doc) {
-    return doc.id === 'capstone'
-      ? doc.title
-      : 'Module ' + Number(doc.numberLabel) + ': ' + doc.title;
+    return 'Module ' + Number(doc.numberLabel) + ': ' + doc.title;
   }
 
   function buildFullHandbookMarkdown() {
     var header = [
       '# FDE Readables — Forward Deployed Engineer (FDE): Common Add-on',
       '',
-      '10 Core Modules · End-to-End Capstone',
+      '10 Core Modules',
       '',
       '---',
       ''
@@ -227,7 +209,6 @@
     HERO_IMAGE: HERO_IMAGE,
     TRACKS: TRACKS,
     MODULES: MODULES,
-    CAPSTONE_MODULE: CAPSTONE_MODULE,
     ALL_DOCS: ALL_DOCS,
     getDocById: getDocById,
     formatDocHeading: formatDocHeading,
