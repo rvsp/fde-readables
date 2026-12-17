@@ -137,13 +137,36 @@ If you already know the exact step sequence (*1. Fetch ERP order → 2. Query ca
 
 Follow the FDE optimization ladder: **Prompt Engineering → Structured RAG → Tool Contracts & Evals → Fine-Tuning**. Fine-tuning (SFT / LoRA) only pays off when you have thousands of verified golden examples and need strict domain formatting, ultra-low latency via a small distilled model, or specialized classification where prompting plateaus. **Never fine-tune to inject changing company policies**—that belongs in RAG.
 
+## 8. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Give every agent run a hard budget: maximum steps, maximum tool calls, maximum tokens, and a wall-clock timeout. Log why each run stopped (answered, budget hit, escalated, error) so you can see how often agents loop.
+
+> **Pitfall:** Giving an agent one broad tool such as "run arbitrary SQL" or "call any API". Prefer several narrow, typed, mostly read-only tools; the model's mistakes are then bounded by the tool contract, not by hope.
+
+> **Pitfall:** Skipping approval on actions that are hard to undo (sending email, issuing refunds, changing records). Put a human-in-the-loop gate on every write action first, then relax it only for actions with measured low risk.
+
+> **Interview Tip:** If asked "agent or workflow?", say you start with a deterministic workflow and add agent autonomy only for steps where the path genuinely cannot be predetermined—fewer moving parts means easier evals and debugging.
+
+### Quick Reference: Agent Safety Checklist
+
+| Control | Purpose |
+| --- | --- |
+| Typed tool schemas with enums and length caps | Prevent invalid or unbounded inputs |
+| Read-only by default, write behind approval | Limit blast radius of a wrong action |
+| Per-user credentials passed to tools | Agent never exceeds the user's own permissions |
+| Treat tool output and documents as untrusted | Reduce prompt-injection impact |
+| Step, token, and time budgets | Stop loops and runaway cost |
+| Full trace of every tool call | Audit and debugging |
+
 ## Module 7 Readiness Checklist
 
 - [ ] Can design strict, self-documenting Pydantic tool schemas with bounded outputs and clean errors.
 - [ ] Can build a stateful LangGraph workflow with conditional routing, checkpoints, and HITL \`interrupt()\` gates.
 - [ ] Can build and secure a custom enterprise MCP server with OAuth authentication and role-scoped tool exposure.
 - [ ] Can identify and prevent infinite loops, hallucinated parameters, and prompt-injection tool misuse.
-- [ ] Can justify deterministically when to use a fixed workflow vs. an agent, and when fine-tuning is (and isn't) worth it.`;
+- [ ] Can justify deterministically when to use a fixed workflow vs. an agent, and when fine-tuning is (and isn't) worth it.
+- [ ] Can set and justify step, token, and time budgets for an agent run and log why each run stopped.
+- [ ] Can explain why narrow typed tools and human approval gates limit the damage of a wrong agent action.`;
 
   C['module-08'] = `"Vibes-based testing" kills enterprise AI deployments. Changing a single sentence in a system prompt or upgrading a model snapshot can silently break 18% of edge cases while your three favorite demo questions still look spotless. **Evaluations, observability, guardrails, and cost engineering are what transform a promising PoC into a trusted production system.**
 
@@ -246,13 +269,36 @@ Surface unit economics alongside quality on **Stakeholder Dashboards** structure
 2. **Cost:** Cost per completed workflow, cache hit ratio, monthly burn vs. budget cap.
 3. **Usage & Reliability:** Weekly active users by team, \`P50/P95\` latency, error rate.
 
+## 7. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Start the eval set from real failures. Every bug report, thumbs-down, or escalation should become a new test case with the expected behavior written down—your regression suite then grows from production reality.
+
+> **Pitfall:** Using an LLM judge without calibrating it. Have humans label a sample, measure agreement with the judge, and re-check when the judge model or rubric changes. Prefer pairwise or rubric-based scoring over a bare "rate 1–10".
+
+> **Pitfall:** Tracking only average quality. Report results by slice (document type, user group, language, difficulty) and track tail latency (p95/p99), because averages hide the cases users complain about.
+
+> **Production Check:** Log token counts, model name, prompt version, latency, and cost on every request. Set per-user and per-tenant budgets and alert on anomalies, so a prompt change or a looping agent cannot silently multiply the bill.
+
+### Quick Reference: Which Metric for Which Question?
+
+| Question | Metric or Method |
+| --- | --- |
+| Did retrieval find the right source? | Recall@k, MRR, context precision |
+| Is the answer grounded in sources? | Faithfulness / groundedness |
+| Did it actually answer the question? | Answer relevance, human spot-check |
+| Did the agent take the right actions? | Tool-call accuracy, task success rate |
+| Is it fast enough? | TTFT and p95 end-to-end latency |
+| Is it affordable? | Cost per request and cost per active user |
+
 ## Module 8 Readiness Checklist
 
 - [ ] Can curate a balanced Golden + Edge + Adversarial eval set with domain SMEs.
 - [ ] Can measure RAG faithfulness/recall and Agent completion/tool accuracy using RAGAS, DeepEval, or promptfoo.
 - [ ] Can instrument multi-step LLM traces and spans with PII redaction and latency/token tracking.
 - [ ] Can implement layered PII, prompt-injection, and output-schema guardrails.
-- [ ] Can cut LLM production spend by 60%+ using prompt caching, model routing, token budgets, and batching.`;
+- [ ] Can cut LLM production spend by 60%+ using prompt caching, model routing, token budgets, and batching.
+- [ ] Can turn production failures into eval cases and explain why slice-level reporting beats a single average score.
+- [ ] Can calibrate an LLM judge against human labels before trusting it in CI.`;
 
   C['module-09'] = `In regulated enterprises—banking, insurance, healthcare, telecom, and government—**compliance is not paperwork completed after launch; it is an architectural specification from Day 1**. Simultaneously, production readiness ensures the system you hand over survives traffic spikes, LLM provider outages, and 2:00 AM incidents without requiring your permanent presence.
 
@@ -320,13 +366,36 @@ A great FDE builds systems designed to thrive long **after** the FDE rolls off t
 2. **Structured Knowledge Transfer (KT):** Shadowing followed by **reverse-shadowing**, where client engineers execute a staging deploy, inspect Langfuse/OTel traces, and perform a live simulated rollback while you observe.
 3. **Explicit Support Model (RACI):** Document Tier-1 (client IT helpdesk), Tier-2 (client platform team), and Tier-3 (vendor engineering escalation SLA) ownership clearly before handover sign-off.
 
+## 6. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Involve the client's InfoSec and compliance contacts at the *start* of the engagement and ask for their security questionnaire early. Surprises in week 10 (data residency, vendor approval, DPIA) delay launches far more than engineering problems do.
+
+> **Pitfall:** Treating a regulation as a single yes/no. Map each requirement to a concrete control with an owner and evidence (config, log, ticket)—auditors ask for proof, not intent.
+
+> **Pitfall:** Logging full prompts and completions that contain personal data to a third-party observability tool. Mask or hash sensitive fields, set retention limits, and confirm where the vendor stores data.
+
+> **Interview Tip:** For "how do you make an AI system compliant?", answer with controls: data classification, residency, encryption, access control, audit logs, retention and deletion, human oversight for high-risk decisions, and a documented incident process.
+
+### Quick Reference: Production Readiness Gate
+
+| Area | Must Be True |
+| --- | --- |
+| Security | SSO enforced, least-privilege access, secrets in a manager, dependencies scanned |
+| Privacy | Data flows documented, residency confirmed, deletion pipeline tested |
+| Reliability | SLOs defined, fallbacks tested, load tested at expected peak |
+| Operations | Alerts, on-call owner, runbooks, rollback plan rehearsed |
+| Quality | Eval suite in CI, thresholds agreed with the business sponsor |
+| Handover | Client team trained, repos and docs transferred, support tiers signed |
+
 ## Module 9 Readiness Checklist
 
 - [ ] Can translate SOC 2, HIPAA, GDPR, DPDP Act 2023, and RBI/SEBI residency rules into concrete cloud and logging controls.
 - [ ] Can verify zero-data-retention and regional pinning across every component including observability and backups.
 - [ ] Can define operational and AI quality SLOs alongside automated model fallback and circuit-breaker strategies.
 - [ ] Can author a concise incident runbook with sub-minute prompt/config rollback mechanics.
-- [ ] Can execute a structured reverse-shadowing knowledge transfer and RACI handover package.`;
+- [ ] Can execute a structured reverse-shadowing knowledge transfer and RACI handover package.
+- [ ] Can map a regulatory requirement to a concrete control, an owner, and an evidence artifact.
+- [ ] Can walk through the production readiness gate and name who signs off each area.`;
 
   C['module-10'] = `Technical brilliance alone never lands an enterprise deployment. Forward Deployed Engineers operate in the room with CISOs, VPs of Operations, frontline operators, and core product managers—often in the same afternoon. Mastering stakeholder communication, scope governance, demo craft, and PoC-to-production execution turns engineering output into durable business adoption.
 
@@ -409,11 +478,32 @@ FDE interview loops test **engineering breadth + production pragmatism + custome
 | **AI System Design** | End-to-end production architecture: VPC, SSO/ACLs, RAG/Agents, Evals, Cost, Fallbacks | Draw trust boundaries explicitly; quantify unit cost, latency budgets, and security failure modes |
 | **Behavioral & Stakeholder** | Pushing back on scope, recovering from broken demos, aligning skeptical IT teams | Deliver crisp STAR stories proving ownership, humility, and measurable business KPI impact |
 
+## 9. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Open every status update with the answer: green/amber/red, the one decision you need, and the date. Executives read the first two lines; put detail underneath for those who want it.
+
+> **Pitfall:** Saying "yes" to every scope request to keep the peace. Respond with the trade-off instead: "We can add that; it moves the launch by two weeks or replaces X. Which do you prefer?"
+
+> **Pitfall:** Demoing on a happy-path script only. Rehearse the failure case too (a wrong answer, a slow response) and show how guardrails, citations, and human review handle it—that is what builds trust with skeptical stakeholders.
+
+> **Interview Tip:** Prepare three short stories using situation, action, and measured result: a time you reduced scope, a time you delivered bad news, and a time a field insight changed a product decision. Quantify each outcome.
+
+### Quick Reference: Adapting the Message to the Audience
+
+| Audience | Lead With | Avoid |
+| --- | --- | --- |
+| Executive sponsor | Business outcome, risk, decision needed | Architecture detail and jargon |
+| IT / InfoSec lead | Data flows, access controls, residency | Hand-waving on security |
+| End users | How their day gets easier, what to do when it is wrong | Technical explanations |
+| Client engineers | Repos, runbooks, extension points | Hidden tribal knowledge |
+
 ## Module 10 Readiness Checklist
 
 - [ ] Can tailor the exact same technical update cleanly for executives, operators, and InfoSec teams.
 - [ ] Can push back on mid-sprint scope creep using Validate → Quantify → Trade-off while building sponsor trust.
 - [ ] Can execute a structured live demo with backup contingencies and write concise weekly status updates and ADRs.
 - [ ] Can design a measurable pilot rollout that proves ROI against baseline and drives lasting user adoption.
-- [ ] Can articulate structured product feedback and confidently handle all four FDE interview rounds.`;
+- [ ] Can articulate structured product feedback and confidently handle all four FDE interview rounds.
+- [ ] Can open a status update with status, decision needed, and date, and explain why that order works.
+- [ ] Can respond to a scope request with a trade-off instead of a flat yes or no.`;
 })(window);

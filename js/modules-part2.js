@@ -114,13 +114,36 @@ When an AI assistant queries downstream tools (SharePoint, Salesforce, Jira) on 
 - **Delegated User Token (OAuth Token Exchange / On-Behalf-Of):** Exchange the user's incoming token for a downstream token scoped strictly to *that user's live permissions*. Zero risk of privilege escalation—ideal for live CRM lookups and write actions.
 - **Service Principal + Permission Mirroring:** Required for background batch RAG indexing (since you must index documents before a user asks a question). Sync each document's ACL list (\`allowed_groups\`, \`denied_users\`) alongside its chunks and enforce ABAC pre-filtering on every retrieval query (detailed in Module 6).
 
+## 10. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Always ask the client which IdP is the source of truth (Okta, Entra ID, Ping, Google Workspace) and who administers it **in the first week**. Registering an application, getting a client secret, and approving redirect URIs routinely takes longer than writing the integration.
+
+> **Pitfall:** Trusting a JWT because it *decodes*. Validate the signature against the IdP's JWKS, then check \`iss\`, \`aud\`, \`exp\`, and \`nbf\`. Pin the allowed algorithms; never accept \`alg: none\`.
+
+> **Pitfall:** Using the \`email\` claim as the permanent user key. Emails change and get reassigned. Key users on the stable \`sub\` (plus issuer) and treat email as a mutable attribute.
+
+> **Interview Tip:** Distinguish the protocols crisply: **OAuth 2.0** delegates *authorization*, **OIDC** adds *authentication* (the ID token) on top of OAuth, **SAML** is the older XML-based enterprise SSO, and **SCIM** provisions and deprovisions users—it is not a login protocol.
+
+### Quick Reference: Which Auth Mechanism When?
+
+| Situation | Use |
+| --- | --- |
+| Browser/mobile user signs in | Authorization Code flow + PKCE (OIDC) |
+| Legacy enterprise app requires XML SSO | SAML 2.0 |
+| Backend calls another service, no user | OAuth Client Credentials or mTLS |
+| Auto-create and remove users from IdP | SCIM 2.0 |
+| Third-party sends events to you | Webhook with HMAC signature |
+| Simple internal tooling | Scoped API key, rotated, stored in a secret manager |
+
 ## Module 4 Readiness Checklist
 
 - [ ] Can choose the right OAuth 2.0 flow for SPAs, backend web apps, and service-to-service jobs.
 - [ ] Can validate OIDC JWTs securely against an IdP's JWKS endpoint and explain how SAML 2.0 differs.
 - [ ] Can articulate why enterprises require SCIM alongside SSO for offboarding compliance.
 - [ ] Can design RBAC + ABAC group mappings and remediate OWASP API Top 10 risks like BOLA and SSRF.
-- [ ] Can compare API keys, OAuth Client Credentials, and mTLS, and architect automated secrets rotation.`;
+- [ ] Can compare API keys, OAuth Client Credentials, and mTLS, and architect automated secrets rotation.
+- [ ] Can list the JWT claims that must be validated and explain why \`sub\`, not \`email\`, is the stable user key.
+- [ ] Can pick the right auth mechanism for a given scenario using the quick-reference table.`;
 
   C['module-05'] = `Shipping software on your own laptop is easy; shipping inside a regulated customer's locked-down AWS, Azure, or GCP landing zone—where outbound internet is firewalled, IAM policies are strictly audited, and every resource must be reproducible via Terraform—is what separates a production FDE from a prototype builder.
 
@@ -274,13 +297,35 @@ steps:
 | **Managed LLMs** | Amazon Bedrock | Azure OpenAI / AI Foundry | Vertex AI |
 | **Object Storage** | Amazon S3 | Azure Blob Storage | Cloud Storage (GCS) |
 
+## 8. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Ask the client's cloud team for their landing-zone constraints **before** designing: approved regions, mandatory tags, allowed instance families, egress rules, and whether you get a dedicated account or a shared one. Designs that ignore these get rejected at review.
+
+> **Pitfall:** Granting \`AdministratorAccess\` or wildcard \`Resource: "*"\` "temporarily" to unblock a deploy. Start from the minimum policy, use IAM Access Analyzer or policy simulation to tighten it, and review permissions every release.
+
+> **Pitfall:** Running containers as root with a fat base image and secrets baked into layers. Use multi-stage builds, a non-root user, pinned base image digests, and inject secrets at runtime.
+
+> **Production Check:** Run \`terraform plan\` in CI on every pull request, require approval before \`apply\`, store state remotely with locking, and never hand-edit resources that Terraform manages—drift is the enemy of handover.
+
+### Quick Reference: Customer-Environment Delivery Checklist
+
+| Area | Confirm Before Go-Live |
+| --- | --- |
+| Network | Private subnets, security groups least-privilege, VPC endpoints for managed services |
+| Identity | Roles not users, no long-lived keys, cross-account access via assumed roles |
+| Data | Encryption at rest with customer-managed keys, backups tested for restore |
+| Delivery | Infrastructure as Code in the client's repo, CI/CD in the client's tooling |
+| Operations | Alarms, dashboards, and a runbook the client's team has actually read |
+
 ## Module 5 Readiness Checklist
 
 - [ ] Can select the right deployment model (SaaS, BYOC, Private VPC, Air-Gapped) for a client's security posture.
 - [ ] Can architect a multi-AZ private VPC with PrivateLink endpoints so LLM and DB traffic never hits the public internet.
 - [ ] Can build minimal non-root multi-stage Docker images and deploy them to ECS Fargate or Cloud Run.
 - [ ] Can structure modular Terraform with encrypted remote state across \`dev\`, \`stage\`, and \`prod\`.
-- [ ] Can translate architectures seamlessly across AWS, Azure, and GCP and justify Managed LLM vs. self-hosted \`vLLM\`.`;
+- [ ] Can translate architectures seamlessly across AWS, Azure, and GCP and justify Managed LLM vs. self-hosted \`vLLM\`.
+- [ ] Can name the landing-zone constraints to collect from a client cloud team before proposing an architecture.
+- [ ] Can explain why Terraform state needs remote storage with locking and why manual changes cause drift.`;
 
   C['module-06'] = `Retrieval-Augmented Generation (RAG) is the workhorse of enterprise AI. While a naive weekend RAG prototype takes 30 lines of code, an **enterprise RAG system** that parses dense financial tables accurately, enforces user-level SSO document permissions, updates incrementally when policies change, and cites exact clauses without hallucinating is a deep systems engineering discipline.
 
@@ -394,11 +439,34 @@ LIMIT 25;
 | **Stale / Contradictory Answers** | Old SOP revisions remain active alongside updated versions | Track content hashes, run atomic chunk replacement + hard deletes, filter \`is_latest_version = TRUE\` |
 | **Broken Table Answers** | Naive PDF extractor shredded column headers and merged cells | Re-ingest using layout-aware Markdown table parsing + parent-section context |
 
+## 9. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Build a 30–50 question retrieval test set from real user questions **before** tuning chunk size or models. Measure whether the right chunk appears in the top-k (recall@k); you cannot improve retrieval you are not measuring.
+
+> **Pitfall:** Fixing wrong answers by editing the prompt when the real failure is retrieval. Inspect retrieved chunks first: if the answer is not in the context, no prompt will fix it; if it is, then investigate generation.
+
+> **Pitfall:** Embedding documents once and never recording how they were produced. Store the embedding model, chunking config, and parser version on every chunk so you can re-index selectively and explain regressions.
+
+> **Interview Tip:** When asked how to improve a weak RAG system, answer in order: fix ingestion and parsing, add metadata and hybrid search, add reranking, then consider query rewriting. Models and prompts come last.
+
+### Quick Reference: RAG Debugging Order
+
+| Step | Question |
+| --- | --- |
+| 1. Ingestion | Is the answer text present, correctly parsed, and not truncated? |
+| 2. Chunking | Did chunking split the answer from its heading, table header, or unit? |
+| 3. Retrieval | Is the right chunk in the top-k? Try hybrid search and metadata filters |
+| 4. Ranking | Is it ranked high enough? Add a reranker |
+| 5. Generation | Given the right chunks, does the model cite and answer faithfully? |
+| 6. Permissions | Did ACL filtering remove a valid chunk, or leak an invalid one? |
+
 ## Module 6 Readiness Checklist
 
 - [ ] Can build a layout-aware ingestion pipeline preserving tables, section breadcrumbs, and ACL metadata.
 - [ ] Can compare fixed, recursive, structure-aware, and parent-child chunking and pick the right vector store.
 - [ ] Can implement pre-filtered hybrid search (BM25 + pgvector + RRF + reranking) respecting SSO groups.
 - [ ] Can architect incremental re-indexing, hard deletions, and versioned document control.
-- [ ] Can combine safe read-only Text-to-SQL with unstructured document RAG and debug hallucination vs. retrieval failures systematically.`;
+- [ ] Can combine safe read-only Text-to-SQL with unstructured document RAG and debug hallucination vs. retrieval failures systematically.
+- [ ] Can debug a wrong RAG answer by checking ingestion, chunking, retrieval, ranking, generation, and permissions in order.
+- [ ] Can describe the metadata to store per chunk so re-indexing and regressions can be traced.`;
 })(window);

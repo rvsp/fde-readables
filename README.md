@@ -23,3 +23,7 @@ No Node.js, npm, build tools, or internet connection are required:
 - `js/curriculum.js` — Module metadata, reading-time estimation, and full `.md` export builder
 - `js/app.js` — Hash routing, full-text search (`/` or `Ctrl/Cmd+K`), TOC scrollspy, progress tracking, and theme toggle
 - `assets/images/` — Editorial illustrations for each chapter
+
+## Module Layout
+
+Each of the 10 modules ends with a **Field Notes, Pitfalls & Quick Reference** section (field notes, common pitfalls, interview tips, production checks, and a compact reference table), followed by the module's Readiness Checklist.
