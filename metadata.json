@@ -1,6 +1,0 @@
-{
-  "name": "FDE Field Guide",
-  "description": "A lightweight, Markdown-powered technical handbook covering all 10 modules of the 70-hour Forward Deployed Engineer (FDE) Common Add-on curriculum.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

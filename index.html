@@ -1,39 +1,34 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FDE Field Guide — Forward Deployed Engineer Curriculum Handbook</title>
+    <title>FDE Readables — Forward Deployed Engineer Curriculum Handbook</title>
     <meta
       name="description"
-      content="A lightweight, Markdown-powered technical handbook covering all 10 modules of the 70-hour Forward Deployed Engineer (FDE) Common Add-on curriculum."
+      content="A 100% offline-ready, Markdown-powered technical handbook covering all 10 modules of the Forward Deployed Engineer (FDE) Common Add-on curriculum plus Capstone."
     />
-    <meta property="og:title" content="FDE Field Guide — Forward Deployed Engineer Curriculum Handbook" />
-    <meta
-      property="og:description"
-      content="A lightweight, Markdown-powered technical handbook covering all 10 modules of the 70-hour Forward Deployed Engineer (FDE) Common Add-on curriculum."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" type="image/png" href="assets/images/hcl-guvi-favicon.png" />
+    <link rel="stylesheet" href="css/styles.css" />
     <script>
       (function () {
         try {
-          const saved = localStorage.getItem('fde_theme');
-          if (saved === 'dark') {
+          if (localStorage.getItem('fde_theme') === 'dark') {
             document.documentElement.classList.add('dark');
           }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#E2E8F0] antialiased selection:bg-blue-700/15 selection:text-blue-900 dark:selection:bg-blue-400/20 dark:selection:text-blue-100">
+  <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+
+    <script defer src="js/diagrams.js"></script>
+    <script defer src="js/markdown.js"></script>
+    <script defer src="js/modules-part1.js"></script>
+    <script defer src="js/modules-part2.js"></script>
+    <script defer src="js/modules-part3.js"></script>
+    <script defer src="js/curriculum.js"></script>
+    <script defer src="js/app.js"></script>
   </body>
 </html>
