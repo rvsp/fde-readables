@@ -165,13 +165,33 @@ Strong written artifacts scale an FDE's impact across executive sponsors, client
   from 8 weeks to 10 business days.
 \`\`\`
 
+## 8. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Write the problem statement as "*<User> needs to <outcome>, measured by <metric>, without <constraint>*". If you cannot fill all four blanks after discovery, you are not ready to scope—go back and shadow another operator.
+
+> **Pitfall:** Accepting the client's proposed *solution* ("we need a chatbot") as the *requirement*. Ask "what happens today when this goes wrong?" until you reach a measurable workflow cost (hours per week, error rate, SLA breaches).
+
+> **Interview Tip:** When asked "how would you start a new engagement?", answer in lifecycle order—Discover → Scope → Prototype—and name the exit gate for each stage. Interviewers listen for baseline measurement *before* any build.
+
+### Quick Reference: First-Week Discovery Questions
+
+| Question | What It Reveals |
+| --- | --- |
+| "Show me the last time this process failed." | Real failure modes and hidden workarounds |
+| "Who can say no to this project?" | InfoSec, legal, and union/ops veto holders |
+| "Where does this data live, and who owns it?" | Data access path, owner, and approval lead time |
+| "What would make you shut this down in 6 months?" | Unstated success criteria and political risk |
+| "What did you try before?" | Past failed attempts and the lessons behind them |
+
 ## Module 1 Readiness Checklist
 
 - [ ] Can articulate the difference between an FDE, SE, Consultant, and Applied AI Engineer with concrete examples.
 - [ ] Can run a structured 45-minute discovery session that separates stated solutions from underlying workflow bottlenecks.
 - [ ] Can decide cleanly when deterministic SQL or rules beat an LLM—and explain why to an executive.
 - [ ] Can draft a 1-page Scope Document with baseline metrics, technical SLOs, and explicit non-goals.
-- [ ] Can author a concise Architecture Decision Record (ADR) documenting trade-offs and security consequences.`;
+- [ ] Can author a concise Architecture Decision Record (ADR) documenting trade-offs and security consequences.
+- [ ] Can run a first-week discovery using the five-question quick reference and turn the answers into a one-sentence problem statement.
+- [ ] Can spot and redirect a "solution-as-requirement" ask before it reaches the scope document.`;
 
   C['module-02'] = `Python is the universal glue of forward-deployed engineering. Inside a client account, you are rarely writing theoretical algorithms in isolation—you are wiring rate-limited third-party REST APIs, cleaning dirty client spreadsheets, verifying signed webhooks, exposing typed internal microservices, and shipping verifiable integrations fast.
 
@@ -487,13 +507,36 @@ if uploaded:
     st.dataframe(df.head(25), use_container_width=True)
 \`\`\`
 
+## 10. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Treat every third-party API as unreliable by default: set an explicit timeout on *every* call (connect and read separately), cap total retry time, and log the request ID returned by the vendor so support tickets are resolvable in minutes.
+
+> **Pitfall:** Retrying non-idempotent writes (\`POST /payments\`, \`POST /tickets\`) without an **idempotency key**. A timeout does not mean the request failed—blind retries create duplicate invoices and duplicate tickets.
+
+> **Pitfall:** Comparing webhook signatures with \`==\`. Use a constant-time comparison (\`hmac.compare_digest\`) and verify the signature against the **raw request body**, before any JSON parsing or re-serialization.
+
+> **Production Check:** Acknowledge webhooks fast (return \`2xx\` within a few seconds), push the payload to a durable queue, and process asynchronously. Store the event ID so replayed deliveries are deduplicated.
+
+### Quick Reference: Integration Reliability Checklist
+
+| Concern | Default Practice |
+| --- | --- |
+| Timeouts | Explicit connect + read timeout on every call; never rely on library defaults |
+| Retries | Exponential backoff with jitter, honor \`Retry-After\`, cap attempts, retry only idempotent or keyed calls |
+| Pagination | Prefer cursor pagination; persist the cursor so a crash resumes instead of restarting |
+| Secrets | Load from environment or secret manager; never commit \`.env\` |
+| Logging | Structured JSON with correlation ID; never log tokens or full PII payloads |
+| Tests | Mock the HTTP layer; add contract tests against recorded vendor responses |
+
 ## Module 2 Readiness Checklist
 
 - [ ] Can bootstrap a reproducible Python service with \`uv\`, pinned lockfiles, and Pydantic \`BaseSettings\`.
 - [ ] Can write an async \`httpx\` connector handling cursor pagination, \`429 Retry-After\`, timeouts, and exponential backoff.
 - [ ] Can verify webhook HMAC-SHA256 signatures safely and design idempotent upserts.
 - [ ] Can normalize messy Excel/CSV/JSON client exports cleanly and cover external APIs with \`pytest\` + contract tests.
-- [ ] Can ship a working Streamlit or Gradio prototype in under half a day while reviewing AI-assisted code rigorously.`;
+- [ ] Can ship a working Streamlit or Gradio prototype in under half a day while reviewing AI-assisted code rigorously.
+- [ ] Can explain why a timeout is not a failure and how idempotency keys make retries safe.
+- [ ] Can verify an HMAC webhook signature on the raw body using a constant-time comparison.`;
 
   C['module-03'] = `Almost every enterprise AI or operational software project fails or succeeds on its **data foundation**. Before an agent can diagnose shipment delays, summarize account risk, or answer policy questions, an FDE must extract, reconcile, model, and govern data scattered across decades of enterprise systems.
 
@@ -712,11 +755,33 @@ As source tables grow beyond millions of rows, full reloads blow API quotas and 
 - **Partition Pruning:** Partition large fact tables by \`event_date\` so queries scanning the last 7 days skip 99% of historical storage.
 - **Bounded Parallelism:** Fan out API fetches across date partitions or account shards using a bounded semaphore (\`asyncio.Semaphore(8)\`) so you maximize throughput without triggering upstream \`429\` throttling or database connection exhaustion.
 
+## 9. Field Notes, Pitfalls & Quick Reference
+
+> **Field Note:** Before writing any transformation, run a profiling pass on the source: row counts, null rates per column, distinct counts on join keys, and min/max dates. Most "pipeline bugs" are data surprises that profiling would have caught on day one.
+
+> **Pitfall:** Joining on keys that are not unique (duplicate customer IDs, repeated order lines). The join silently multiplies rows and inflates revenue. Add a uniqueness test on every join key in \`dbt\` (\`unique\`, \`not_null\`) and assert row counts before and after joins.
+
+> **Pitfall:** Building incremental loads on \`updated_at\` when the source does not reliably update it. Add a lookback window (for example, reprocess the last 3 days) and merge on a primary key so late-arriving rows are corrected, not duplicated.
+
+> **Interview Tip:** Be ready to explain ETL vs. ELT in one breath: ELT loads raw data into the warehouse first and transforms there with SQL, which keeps lineage and lets you reprocess history; ETL transforms before load and suits strict pre-load masking needs.
+
+### Quick Reference: Pipeline Failure Triage
+
+| Symptom | Likely Cause | First Check |
+| --- | --- | --- |
+| Row counts jump after a join | Non-unique join key | \`COUNT(*)\` vs. \`COUNT(DISTINCT key)\` on both sides |
+| Yesterday's numbers changed | Late-arriving or updated source rows | Lookback window and merge key |
+| DAG succeeds, dashboard is empty | Upstream table empty or stale | Freshness and row-count tests |
+| Duplicate events downstream | At-least-once delivery without dedup | Dedup on event ID or primary key |
+| Slow query | Missing index or full scan | \`EXPLAIN (ANALYZE, BUFFERS)\` |
+
 ## Module 3 Readiness Checklist
 
 - [ ] Can map a client's CRM, ERP, ticketing, and file repositories into a clean ingestion architecture.
 - [ ] Can write window functions, deduplication CTEs, and recursive queries, and diagnose slow queries with \`EXPLAIN ANALYZE\`.
 - [ ] Can explain OLTP vs. OLAP, ETL vs. ELT, and when incremental batch beats Kafka streaming.
 - [ ] Can build an incremental \`dbt\` model with schema tests and orchestrate it via an Airflow DAG.
-- [ ] Can implement the four data quality checks and explain why a semantic layer is essential for enterprise AI accuracy.`;
+- [ ] Can implement the four data quality checks and explain why a semantic layer is essential for enterprise AI accuracy.
+- [ ] Can profile an unfamiliar source table (row counts, null rates, key uniqueness) before designing transformations.
+- [ ] Can triage a pipeline symptom to its likely cause using the failure-triage table.`;
 })(window);
